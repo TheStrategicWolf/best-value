@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Best Value">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Best Value Calculator</title>
+<meta name="description" content="A phone-friendly shopping price comparison app. Compare 2 to 4 items on a shelf side by side, or type a product, store, size and shelf price to see instantly whether it is the best value per 100 ml or g, then save it. Products and stores are ranked with green for best, orange for second and red for dearest, like a unit-price calculator.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a5a5a5);--line:light-dark(#e2e2e2,#2b2b2b);--card:light-dark(#f5f5f5,#1a1a1a);--acc:#e4002b;
+--best:light-dark(#d9f5e1,#123d22);--bestI:light-dark(#0b6b2c,#7fe0a0);--sec:light-dark(#ffe8cc,#45300f);--secI:light-dark(#9a5300,#ffc27a);--dear:light-dark(#ffdcdc,#4a1515);--dearI:light-dark(#b0001f,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:#111;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-top:6px solid var(--acc)}
+header h1{margin:0;font:800 26px/1.05 Archivo,sans-serif;font-stretch:112%}
+header p{margin:2px 0 0;color:#bbb;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-color:transparent}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.unit{display:flex;gap:6px}.unit input{flex:1}
+.unit select{width:auto;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{cursor:pointer}
+.btn{font:inherit;font-weight:800;font-size:18px;min-height:52px;width:100%;border:0;border-radius:12px;background:var(--ink);color:var(--bg);margin-top:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px;min-height:46px}
+.btn.del{background:transparent;color:var(--dearI);border:2px solid currentColor;font-size:16px;min-height:46px}
+.verdict{margin-top:16px;border-radius:14px;padding:16px;background:var(--card)}
+.verdict b{display:block;font:800 24px/1.1 Archivo,sans-serif;font-stretch:110%}
+.verdict .per{font-size:15px;color:var(--mute);margin-top:4px}
+.v1{background:var(--best);color:var(--bestI)}.v2{background:var(--sec);color:var(--secI)}.v3{background:var(--dear);color:var(--dearI)}
+.v1 .per,.v2 .per,.v3 .per{color:inherit;opacity:.85}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px;border-radius:10px;margin-bottom:6px;background:var(--card);border:0;width:100%;text-align:left;font:inherit;color:inherit}
+.item .n{font-weight:700}.item .s{font-size:14px;color:var(--mute)}
+.item .p{font-weight:800;font-size:18px;text-align:right}.item .q{font-size:13px;text-align:right;color:var(--mute)}
+.r1{background:var(--best);color:var(--bestI)}.r2{background:var(--sec);color:var(--secI)}.r3{background:var(--dear);color:var(--dearI)}
+.r1 .s,.r2 .s,.r3 .s,.r1 .q,.r2 .q,.r3 .q{color:inherit;opacity:.85}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:currentColor;margin-left:6px;vertical-align:2px}
+.tag span{color:var(--bg)}
+h2{font:800 22px/1.1 Archivo,sans-serif;font-stretch:110%;margin:22px 0 4px}
+h2:first-child{margin-top:4px}
+.prod{margin-bottom:18px}
+.prod h3{margin:0;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.prod h3 small{font-weight:500;color:var(--mute);font-size:13px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.status{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{font:inherit;font-weight:700;font-size:14px;min-height:62px;border:0;background:none;color:var(--mute);border-top:4px solid transparent}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--acc)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.big{font:800 34px/1 Archivo,sans-serif;font-stretch:112%}
+.best-line{margin-top:6px;font-size:15px}
+
+.slot{border-radius:14px;padding:12px;margin-top:10px;background:var(--card);border:2px solid transparent}
+.slot .top{display:flex;gap:8px;align-items:center}
+.slot .top input{font-weight:700}
+.slot .x{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:inherit;font-size:22px}
+.slot .row{margin-top:8px}
+.slot input{background:var(--bg)}
+.slot .res{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:28px}
+.slot .res b{font:800 22px/1 Archivo,sans-serif}
+.slot.r1{border-color:var(--bestI)}.slot.r2{border-color:var(--secI)}.slot.r3{border-color:var(--dearI)}
+.sum{margin-top:14px;border-radius:14px;padding:14px 16px;font-weight:700;background:var(--card)}
+.sum.v1{background:var(--best);color:var(--bestI)}
+.seg{display:flex;gap:6px}.seg button{flex:1;font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.verdict,.item{transition:background .2s}}
+</style>
+</head>
+<body>
+<header><h1>Best Value Calculator</h1><p>Check a shelf price, see the best $ per 100 at a glance.</p></header>
+<main>
+<section id="v-cmp">
+  <h2>Compare on the shelf</h2>
+  <p class="hint">Type the size and price of 2 to 4 items. The best value turns green as you type.</p>
+  <label>Measured in</label>
+  <div class="seg" id="cu"><button type="button" data-u="ml" class="on">ml / litres</button><button type="button" data-u="g">g / kg</button></div>
+  <div id="slots"></div>
+  <button class="btn ghost" id="addslot" type="button">+ Add another item</button>
+  <div id="csum"></div>
+  <label for="cst">Store (only needed to save)</label>
+  <input id="cst" list="dl-s" placeholder="e.g. Coles">
+  <div class="chips" id="c-cst"></div>
+  <button class="btn" id="csave" type="button">Save named items to my prices</button>
+  <button class="btn ghost" id="cclear" type="button">Start a new comparison</button>
+</section>
+<section id="v-check" hidden>
+  <form id="f" autocomplete="off">
+    <label for="fp">Product</label>
+    <input id="fp" list="dl-p" placeholder="e.g. Smirnoff Vodka" enterkeyhint="next">
+    <datalist id="dl-p"></datalist>
+    <div class="chips" id="c-p"></div>
+    <label for="fs">Store</label>
+    <input id="fs" list="dl-s" placeholder="e.g. Dan Murphey's" enterkeyhint="next">
+    <datalist id="dl-s"></datalist>
+    <div class="chips" id="c-s"></div>
+    <div class="row">
+      <div><label for="fz">Size</label>
+        <div class="unit"><input id="fz" inputmode="decimal" placeholder="700"><select id="fu" aria-label="Unit"><option>ml</option><option>g</option></select></div></div>
+      <div><label for="fr">Price $</label><input id="fr" inputmode="decimal" placeholder="41.90" enterkeyhint="done"></div>
+    </div>
+    <div class="chips" id="c-z"></div>
+    <div class="verdict" id="verdict"><b>Enter a size and price</b><div class="per">The result shows here as you type.</div></div>
+    <button class="btn" id="save" type="submit">Save price</button>
+    <button class="btn ghost" id="clear" type="button">Clear</button>
+  </form>
+  <div id="peek"></div>
+</section>
+<section id="v-prod" hidden>
+  <label for="q">Find a product</label>
+  <input id="q" type="search" placeholder="Search products or stores">
+  <div id="plist"></div>
+</section>
+<section id="v-store" hidden>
+  <h2>Which store is cheapest overall</h2>
+  <p class="hint">Ranked by average % dearer than the best price. Fairest when each store has been priced on the same products.</p>
+  <div id="slist"></div>
+</section>
+<p class="status" id="status"></p>
+</main>
+<nav>
+  <button id="n-cmp" aria-current="page">Compare</button>
+  <button id="n-check">Check price</button>
+  <button id="n-prod">Products</button>
+  <button id="n-store">Stores</button>
+</nav>
+<dialog id="dlg">
+  <form id="ef" method="dialog">
+    <h2 id="et">Edit price</h2>
+    <label for="ep">Product</label><input id="ep" list="dl-p">
+    <label for="es">Store</label><input id="es" list="dl-s">
+    <div class="row">
+      <div><label for="ez">Size</label><div class="unit"><input id="ez" inputmode="decimal"><select id="eu" aria-label="Unit"><option>ml</option><option>g</option></select></div></div>
+      <div><label for="er">Price $</label><input id="er" inputmode="decimal"></div>
+    </div>
+    <button class="btn" id="esave" type="submit">Save changes</button>
+    <button class="btn del" id="edel" type="button">Delete this price</button>
+    <button class="btn ghost" id="ecancel" type="button">Cancel</button>
+  </form>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const key=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)&&n>0?n:null};
+const money=n=>'$'+n.toFixed(2);
+const sz=(z,u)=>(u==='ml'&&z>=1000?(+(z/1000).toFixed(3))+' L':u==='g'&&z>=1000?(+(z/1000).toFixed(3))+' kg':z+' '+u);
+const LS='bvc-items-v1';
+let items=[],db=null,live=false;
+try{items=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){}
+
+/* ranking, same rules as the spreadsheet */
+function groups(list){
+  const g=new Map();
+  for(const it of list){const p=num(it.price),z=num(it.size);if(!p||!z||!key(it.p))continue;
+    const k=key(it.p);if(!g.has(k))g.set(k,{name:it.p.trim(),rows:[]});g.get(k).rows.push({...it,per:p/z*100});}
+  for(const x of g.values()){
+    const pers=x.rows.map(r=>r.per),best=Math.min(...pers);x.best=best;
+    for(const r of x.rows){r.rank=pers.filter(v=>v<r.per).length+1;r.drank=pers.filter(v=>v>r.per).length+1;r.pct=r.per/best-1;
+      r.cls=r.rank===1?1:(r.drank===1?3:(r.rank===2?2:0));}
+    x.rows.sort((a,b)=>a.per-b.per||key(a.s).localeCompare(key(b.s)));
+  }
+  return [...g.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+const label=r=>r.cls===1?'BEST':r.cls===3?'DEAREST':r.cls===2?'2nd':'';
+const unitOf=rows=>rows[0]?.u||'ml';
+
+function rowHTML(r,showProd){
+  const u=r.u||'ml',t=label(r);
+  return `<li><button class="item r${r.cls}" data-id="${esc(r.id)}">
+   <span class="n">${esc(showProd?r.p:r.s)}${t?`<span class="tag"><span>${t}</span></span>`:''}</span>
+   <span class="p">${money(r.per)}<small style="font-weight:500;font-size:13px"> /100${u}</small></span>
+   <span class="s">${esc(showProd?r.s+' · ':'')}${esc(sz(+r.size,u))} · ${money(+r.price)}</span>
+   <span class="q">${r.pct>0.00005?'+'+(r.pct*100).toFixed(1)+'%':'cheapest'}</span></button></li>`;
+}
+
+/* ---- check view ---- */
+let pick={};
+function chips(id,vals,cur,field){
+  $(id).innerHTML=vals.map(v=>`<button type="button" class="${key(v)===key(cur)?'on':''}" data-f="${field}" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+}
+function suppliers(){const m=new Map();for(const i of items)if(key(i.s)&&!m.has(key(i.s)))m.set(key(i.s),i.s.trim());return [...m.values()].sort()}
+function renderCheck(){
+  const G=groups(items),P=$('fp').value,S=$('fs').value,z=num($('fz').value),pr=num($('fr').value),u=$('fu').value;
+  $('dl-p').innerHTML=G.map(g=>`<option value="${esc(g.name)}">`).join('');
+  $('dl-s').innerHTML=suppliers().map(s=>`<option value="${esc(s)}">`).join('');
+  chips('c-p',key(P)&&G.some(g=>key(g.name)===key(P))?[]:G.filter(g=>!key(P)||key(g.name).includes(key(P))).slice(0,8).map(g=>g.name),P,'fp');
+  chips('c-s',suppliers(),S,'fs');
+  const g=G.find(x=>key(x.name)===key(P));
+  const sizes=g?[...new Set(g.rows.map(r=>+r.size))].sort((a,b)=>a-b):[];
+  $('c-z').innerHTML=sizes.map(s=>`<button type="button" class="${s===z?'on':''}" data-f="fz" data-v="${s}">${esc(sz(s,unitOf(g.rows)))}</button>`).join('');
+  const V=$('verdict');
+  if(!z||!pr){V.className='verdict';V.innerHTML=`<b>${g?'Enter a size and price':'Enter product, size and price'}</b><div class="per">The result shows here as you type.</div>`;}
+  else{
+    const per=pr/z*100;
+    const others=g?g.rows.filter(r=>!(key(r.s)===key(S)&&+r.size===z)):[];
+    const pers=others.map(r=>r.per),rank=pers.filter(v=>v<per).length+1,n=pers.length+1,dearest=pers.every(v=>v<per)&&n>1;
+    const best=others[0];
+    let head,cls,line='';
+    if(!others.length){head='First price for this product';cls='';}
+    else if(rank===1){cls='v1';head='Best value';const save=best.per/per-1;line=`${(save*100).toFixed(1)}% cheaper than the next best, ${esc(best.s)} ${esc(sz(+best.size,best.u||u))} at ${money(best.per)}`;}
+    else{cls=dearest?'v3':rank===2?'v2':'v3';head=dearest?'Dearest of '+n:`#${rank} of ${n}`;
+      line=`${((per/best.per-1)*100).toFixed(1)}% dearer than the best: ${esc(best.s)} ${esc(sz(+best.size,best.u||u))} for ${money(+best.price)} (${money(best.per)} /100${esc(best.u||u)})`;
+      if(rank===2&&!dearest)head='2nd best of '+n;}
+    V.className='verdict '+cls;
+    V.innerHTML=`<b>${head}</b><div class="big" style="margin-top:6px">${money(per)} <small style="font-size:16px;font-weight:600">per 100${esc(u)}</small></div><div class="per">${money(per*10)} per ${u==='ml'?'litre':'kg'}</div>${line?`<div class="best-line">${line}</div>`:''}`;
+  }
+  $('peek').innerHTML=g?`<h2>${esc(g.name)}</h2><ul class="list">${g.rows.map(r=>rowHTML(r)).join('')}</ul>`:'';
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chips button');if(c){$(c.dataset.f).value=c.dataset.v;
+    if(c.dataset.f==='fp'){const g=groups(items).find(x=>key(x.name)===key(c.dataset.v));if(g)$('fu').value=unitOf(g.rows);}
+    if(c.dataset.f==='cst'){chips('c-cst',suppliers(),c.dataset.v,'cst');return;}renderCheck();if(c.dataset.f==='fp')$('fs').focus();else if(c.dataset.f==='fs')$('fz').focus();else if(c.dataset.f==='fz')$('fr').focus();if(c.dataset.f==='cst')c.blur();return;}
+  const it=e.target.closest('.item[data-id]');if(it)openEdit(it.dataset.id);
+});
+for(const i of['fp','fs','fz','fr','fu'])$(i).addEventListener('input',()=>{
+  if(i==='fp'){const g=groups(items).find(x=>key(x.name)===key($('fp').value));if(g)$('fu').value=unitOf(g.rows);}
+  renderCheck();});
+$('clear').addEventListener('click',()=>{for(const i of['fp','fs','fz','fr'])$(i).value='';renderCheck();$('fp').focus();});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const P=$('fp').value.trim(),S=$('fs').value.trim(),z=num($('fz').value),pr=num($('fr').value),u=$('fu').value;
+  if(!P||!S||!z||!pr){flash('Fill in product, store, size and price first');return;}
+  const g=groups(items).find(x=>key(x.name)===key(P));
+  const name=g?g.name:P;
+  const ex=items.find(r=>key(r.p)===key(P)&&key(r.s)===key(S)&&+r.size===z);
+  const rec={p:name,s:ex?ex.s:(suppliers().find(s=>key(s)===key(S))||S),size:z,u,price:pr,t:Date.now()};
+  await put(ex?ex.id:newId(),rec);
+  $('fz').value='';$('fr').value='';renderCheck();flash(ex?'Price updated':'Price saved');
+});
+
+/* ---- products view ---- */
+function renderProd(){
+  const q=key($('q').value);
+  const G=groups(items).filter(g=>!q||key(g.name).includes(q)||g.rows.some(r=>key(r.s).includes(q)));
+  $('plist').innerHTML=G.length?G.map(g=>`<div class="prod"><h2>${esc(g.name)}</h2><p class="hint">${g.rows.length} price${g.rows.length>1?'s':''} · best ${money(g.best)} /100${esc(unitOf(g.rows))}</p><ul class="list">${g.rows.map(r=>rowHTML(r)).join('')}</ul></div>`).join(''):`<p class="hint">${items.length?'Nothing matches.':'No prices yet. Add one on Check price.'}</p>`;
+}
+$('q').addEventListener('input',renderProd);
+
+/* ---- stores view ---- */
+function renderStore(){
+  const rows=groups(items).flatMap(g=>g.rows),m=new Map();
+  for(const r of rows){const k=key(r.s);if(!m.has(k))m.set(k,{s:r.s.trim(),n:0,c:0,d:0,sum:0});const x=m.get(k);x.n++;x.sum+=r.pct;if(r.rank===1)x.c++;else if(r.drank===1)x.d++;}
+  const L=[...m.values()].map(x=>({...x,avg:x.sum/x.n})).sort((a,b)=>a.avg-b.avg||b.c-a.c||a.d-b.d||b.n-a.n);
+  if(!L.length){$('slist').innerHTML='<p class="hint">No prices yet.</p>';return;}
+  const cls=i=>i===0?'r1':i===L.length-1&&L.length>1?'r3':i===1?'r2':'';
+  $('slist').innerHTML=`<ul class="list">${L.map((x,i)=>`<li class="item ${cls(i)}" style="cursor:default"><span class="n">${i+1}. ${esc(x.s)}</span><span class="p">+${(x.avg*100).toFixed(1)}%</span><span class="s">${x.n} priced · ${x.c}× cheapest · ${x.d}× dearest</span><span class="q">avg dearer</span></li>`).join('')}</ul>`;
+}
+
+/* ---- edit dialog ---- */
+let editing=null;
+function openEdit(id){
+  const r=items.find(x=>x.id===id);if(!r)return;editing=id;
+  $('ep').value=r.p;$('es').value=r.s;$('ez').value=r.size;$('eu').value=r.u||'ml';$('er').value=(+r.price).toFixed(2);
+  $('dlg').showModal();
+}
+$('ef').addEventListener('submit',async e=>{e.preventDefault();
+  const z=num($('ez').value),pr=num($('er').value),P=$('ep').value.trim(),S=$('es').value.trim();
+  if(!P||!S||!z||!pr)return;
+  await put(editing,{p:P,s:S,size:z,u:$('eu').value,price:pr,t:Date.now()});$('dlg').close();flash('Saved');});
+$('ecancel').addEventListener('click',()=>$('dlg').close());
+let delArm=0;
+$('edel').addEventListener('click',async()=>{
+  if(Date.now()-delArm>4000){delArm=Date.now();$('edel').textContent='Tap again to delete';return;}
+  delArm=0;$('edel').textContent='Delete this price';await del(editing);$('dlg').close();flash('Deleted');});
+$('dlg').addEventListener('close',()=>{delArm=0;$('edel').textContent='Delete this price';});
+
+/* ---- shelf compare ---- */
+const CK='bvc-compare-v1',L4='ABCD';
+let cmp={u:'ml',slots:[{n:'',z:'',p:''},{n:'',z:'',p:''}]};
+try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Array.isArray(c.slots)&&c.slots.length>=2)cmp=c}catch(e){}
+const saveCmp=()=>{try{localStorage.setItem(CK,JSON.stringify(cmp))}catch(e){}};
+function drawSlots(){
+  $('slots').innerHTML=cmp.slots.map((x,i)=>`<div class="slot" id="slot${i}">
+   <div class="top"><input id="cn${i}" data-i="${i}" data-k="n" value="${esc(x.n)}" placeholder="Item ${L4[i]} (brand, optional)" aria-label="Item ${L4[i]} name">${cmp.slots.length>2?`<button type="button" class="x" data-rm="${i}" aria-label="Remove item ${L4[i]}">×</button>`:''}</div>
+   <div class="row" style="margin-bottom:-4px"><small class="hint" style="margin:0">Size (${cmp.u})</small><small class="hint" style="margin:0">Price ($)</small></div><div class="row" style="margin-top:4px"><input id="cz${i}" data-i="${i}" data-k="z" inputmode="decimal" value="${esc(x.z)}" placeholder="Size ${cmp.u}" aria-label="Item ${L4[i]} size in ${cmp.u}"><input id="cp${i}" data-i="${i}" data-k="p" inputmode="decimal" value="${esc(x.p)}" placeholder="Price $" aria-label="Item ${L4[i]} price"></div>
+   <div class="res" id="cr${i}"></div></div>`).join('');
+  $('addslot').hidden=cmp.slots.length>=4;
+  for(const b of $('cu').children)b.classList.toggle('on',b.dataset.u===cmp.u);
+  calcCmp();
+}
+function calcCmp(){
+  const u=cmp.u,v=cmp.slots.map((x,i)=>{const z=num(x.z),p=num(x.p);return z&&p?{i,per:p/z*100,name:x.n.trim()||'Item '+L4[i]}:null});
+  const ok=v.filter(Boolean),pers=ok.map(o=>o.per),best=Math.min(...pers);
+  cmp.slots.forEach((x,i)=>{
+    const el=$('slot'+i),r=$('cr'+i),o=v[i];if(!el)return;
+    if(!o){el.className='slot';r.innerHTML='<span class="hint" style="margin:0">Enter size and price</span>';return;}
+    const rank=pers.filter(q=>q<o.per).length+1,drank=pers.filter(q=>q>o.per).length+1,n=ok.length;
+    const c=n<2?0:rank===1?1:drank===1?3:rank===2?2:0;
+    el.className='slot'+(c?' r'+c:'');
+    const t=n<2?'':c===1?'BEST':c===3?'DEAREST':c===2?'2nd':'';
+    r.innerHTML=`<span><b>${money(o.per)}</b> <small>/100${u} · ${money(o.per*10)}/${u==='ml'?'L':'kg'}</small>${t?`<span class="tag"><span>${t}</span></span>`:''}</span><span>${n<2?'':o.per>best+1e-9?'+'+((o.per/best-1)*100).toFixed(1)+'%':'cheapest'}</span>`;
+  });
+  const S=$('csum');
+  if(ok.length<2){S.innerHTML='';return;}
+  const sorted=[...ok].sort((a,b)=>a.per-b.per),w=sorted[0],nx=sorted[1];
+  const tie=Math.abs(nx.per-w.per)<1e-9;
+  S.innerHTML=`<div class="sum ${tie?'':'v1'}">${tie?'Joint best: '+esc(w.name)+' and '+esc(nx.name)+' cost the same per 100'+u:esc(w.name)+' is the best value, '+money((nx.per-w.per)*10)+' per '+(u==='ml'?'litre':'kg')+' cheaper than '+esc(nx.name)}</div>`;
+}
+$('slots').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;cmp.slots[+t.dataset.i][t.dataset.k]=t.value;saveCmp();calcCmp();});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;cmp.slots.splice(+b.dataset.rm,1);saveCmp();drawSlots();});
+$('addslot').addEventListener('click',()=>{if(cmp.slots.length>=4)return;cmp.slots.push({n:'',z:'',p:''});saveCmp();drawSlots();$('cz'+(cmp.slots.length-1)).focus();});
+$('cu').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;cmp.u=b.dataset.u;saveCmp();drawSlots();});
+$('cclear').addEventListener('click',()=>{cmp={u:cmp.u,slots:[{n:'',z:'',p:''},{n:'',z:'',p:''}]};saveCmp();drawSlots();$('cz0').focus();});
+$('cst').addEventListener('input',()=>chips('c-cst',suppliers(),$('cst').value,'cst'));
+$('csave').addEventListener('click',async()=>{
+  const S=$('cst').value.trim(),todo=cmp.slots.filter(x=>x.n.trim()&&num(x.z)&&num(x.p));
+  if(!S){flash('Type the store name first');$('cst').focus();return;}
+  if(!todo.length){flash('Give at least one item a name, size and price');return;}
+  const store=suppliers().find(s=>key(s)===key(S))||S;
+  for(const x of todo){
+    const P=x.n.trim(),z=num(x.z),g=groups(items).find(q=>key(q.name)===key(P));
+    const ex=items.find(r=>key(r.p)===key(P)&&key(r.s)===key(store)&&+r.size===z);
+    await put(ex?ex.id:newId(),{p:g?g.name:P,s:store,size:z,u:cmp.u,price:num(x.p),t:Date.now()});
+  }
+  flash(todo.length+' price'+(todo.length>1?'s':'')+' saved');
+});
+drawSlots();
+
+/* ---- nav ---- */
+const views=['cmp','check','prod','store'];
+function show(v){for(const x of views){$('v-'+x).hidden=x!==v;$('n-'+x).toggleAttribute('aria-current',x===v);if(x===v)$('n-'+x).setAttribute('aria-current','page');}
+  if(v!=='cmp'&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='cmp'&&location.hash)history.replaceState(null,'',location.pathname+location.search);
+  scrollTo(0,0);renderAll();}
+for(const v of views)$('n-'+v).addEventListener('click',()=>show(v));
+
+/* ---- storage ---- */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function cache(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+async function put(id,rec){
+  const i=items.findIndex(x=>x.id===id),next={id,...rec};
+  if(i>=0)items[i]=next;else items.push(next);cache();renderAll();
+  if(db){try{await db.doc('items/'+id).set(rec)}catch(e){flash('Not saved online yet, kept on this phone')}}
+}
+async function del(id){
+  items=items.filter(x=>x.id!==id);cache();renderAll();
+  if(db){try{await db.doc('items/'+id).delete()}catch(e){flash('Could not delete online')}}
+}
+let ft;function flash(m){$('status').textContent=m;clearTimeout(ft);ft=setTimeout(setStatus,2500)}
+function setStatus(){$('status').textContent=`${items.length} price${items.length===1?'':'s'} saved on this phone`}
+function renderAll(){chips('c-cst',suppliers(),$('cst').value,'cst');renderCheck();renderProd();renderStore();setStatus();}
+
+let loading=false;
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+show(views.includes(location.hash.slice(1))?location.hash.slice(1):'cmp');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views.includes(h))show(h)});
+}
+</script>
+</body>
+</html>
